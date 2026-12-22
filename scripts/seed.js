@@ -29,24 +29,34 @@ if (!databaseUrl) {
 }
 
 const sql = neon(databaseUrl);
+const MIN_PASSWORD_LENGTH = 12;
 
 async function seed() {
   console.log("Seeding database with portfolio content and initial admin user...");
 
-  // 1. Seed Admin User
-  const adminEmail = process.env.INITIAL_ADMIN_EMAIL || "admin@altafhossainraju.com";
-  const adminPassword = process.env.INITIAL_ADMIN_PASSWORD || "AdminRaju2026!Secure";
-  const adminName = process.env.INITIAL_ADMIN_NAME || "Md. Altaf Hossain Raju";
-  const passwordHash = await bcrypt.hash(adminPassword, 10);
+  // 1. Create the first admin user. An existing one is never changed here;
+  // use scripts/set-admin-password.js for that.
+  const existingAdmins = await sql.query("SELECT id FROM admin_users LIMIT 1");
+  if (existingAdmins.length > 0) {
+    console.log("✓ Admin user already exists, left unchanged");
+  } else {
+    const adminEmail = (process.env.INITIAL_ADMIN_EMAIL || "").trim().toLowerCase();
+    const adminPassword = process.env.INITIAL_ADMIN_PASSWORD || "";
+    const adminName = process.env.INITIAL_ADMIN_NAME || "Administrator";
+    if (!adminEmail || adminPassword.length < MIN_PASSWORD_LENGTH) {
+      console.error(
+        `ERROR: Set INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD (at least ${MIN_PASSWORD_LENGTH} characters) in .env.local, then run this again.`
+      );
+      process.exit(1);
+    }
 
-  await sql.query(
-    `INSERT INTO admin_users (id, email, password_hash, name, role)
-     VALUES ($1, $2, $3, $4, 'superadmin')
-     ON CONFLICT (email) DO UPDATE 
-     SET password_hash = EXCLUDED.password_hash, name = EXCLUDED.name`,
-    ["usr_admin_1", adminEmail, passwordHash, adminName]
-  );
-  console.log(`✓ Admin user provisioned: ${adminEmail}`);
+    await sql.query(
+      `INSERT INTO admin_users (id, email, password_hash, name, role)
+       VALUES ($1, $2, $3, $4, 'superadmin')`,
+      ["usr_admin_1", adminEmail, await bcrypt.hash(adminPassword, 10), adminName]
+    );
+    console.log("✓ Admin user created");
+  }
 
   // 2. Seed Site Profile
   const executiveBio = [

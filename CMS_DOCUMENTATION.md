@@ -39,7 +39,7 @@ The system decouples content administration from code changes:
            v                                             v
 +------------------------------------+     +------------------------------+
 |     NEON POSTGRESQL (AWS us-east-2)|     | STATIC SEED (portfolioData)  |
-|  - 17 Relational Normalized Tables |     +------------------------------+
+|  - 18 Relational Normalized Tables |     +------------------------------+
 |  - SSL Pooled Connections          |
 |  - Forensic Audit Logging          |
 +------------------------------------+
@@ -57,7 +57,7 @@ The system decouples content administration from code changes:
 
 ## 2. Database Schema & Entity Relationships
 
-The database is built on 17 relational tables with primary keys, foreign keys, and indexes:
+The database is built on 18 relational tables with primary keys, foreign keys, and indexes:
 
 ### Core Entity Tables
 
@@ -146,6 +146,9 @@ The database is built on 17 relational tables with primary keys, foreign keys, a
 17. `activity_logs`
     - `id` (TEXT, PK), `user_id`, `action`, `entity_type`, `entity_id`, `details`, `ip_address`, `created_at`.
 
+18. `login_attempts`
+    - `ip` (TEXT, PK), `attempts`, `window_started_at`.
+
 ---
 
 ## 3. Environment Variables Reference
@@ -155,7 +158,7 @@ Configure these in your production hosting platform (e.g., Vercel) and local `.e
 | Variable Name | Required | Default / Example | Purpose |
 |---|---|---|---|
 | `DATABASE_URL` | **Yes** | `postgresql://user:pass@ep-...neon.tech/neondb?sslmode=require` | Pooled Neon PostgreSQL connection string |
-| `CMS_JWT_SECRET` | **Yes** | `64-character-cryptographic-hex-string` | Secret key used to sign HS256 session JWTs |
+| `CMS_JWT_SECRET` | **Yes** | None. Generate with `openssl rand -hex 32` | Secret key used to sign HS256 session JWTs, at least 32 characters. Admin sign-in is off without it |
 | `NEXT_PUBLIC_SITE_URL` | No | `https://altafhossainraju.com` | Canonical base URL for SEO and OpenGraph generation |
 | `NODE_ENV` | Yes | `production` / `development` | Runtime environment |
 
@@ -163,25 +166,20 @@ Configure these in your production hosting platform (e.g., Vercel) and local `.e
 
 ## 4. Administrative User Provisioning & Authentication
 
-### Default Administrative Credentials
+### First Admin User
 - **Portal URL**: `/admin/login`
-- **Default Email**: `admin@altafhossainraju.com`
-- **Initial Password**: `AdminRaju2026!Secure`
+- There is no default account. Set `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` (at least 12 characters) in `.env.local`, run `node scripts/seed.js`, then remove both values.
+- The seed script never changes an admin user that already exists.
 
-> [!IMPORTANT]
-> Change the default password immediately after first logging in via **Admin Panel -> Security -> Change Password**.
-
-### Creating or Resetting Admin Users via CLI
-Run the database seed script to re-provision or reset the admin user:
+### Changing or Resetting a Password
+Use **Admin Panel -> Security -> Change Password**, or run this from the project folder:
 ```bash
-node scripts/seed.js
+node scripts/set-admin-password.js
 ```
-Or execute an SQL command directly in the database:
-```sql
-UPDATE admin_users
-SET password_hash = '$2a$10$YourHashedBcryptPassword'
-WHERE email = 'admin@altafhossainraju.com';
-```
+Both keep existing sessions. To sign everyone out as well, set a new `CMS_JWT_SECRET` and redeploy.
+
+### Sign-in Limits
+Ten attempts from one address within 15 minutes pauses sign-in for that address. Counts live in the `login_attempts` table, which is created on first use if the migration has not been run.
 
 ---
 
@@ -294,7 +292,7 @@ node scripts/verify-all.js
 ```
 
 What the automated test verifies:
-1. **Schema Check**: Confirms all 17 normalized relational tables exist on Neon PostgreSQL.
+1. **Schema Check**: Confirms all 18 normalized relational tables exist on Neon PostgreSQL.
 2. **Content Verification**: Asserts that profile data, metrics, career roles, ventures, and sections are populated.
 3. **Security Check**: Verifies bcrypt hashing, password rejection, and signed HS256 JWT claims.
 4. **CRUD Roundtrip**: Creates a test metric record, updates it, verifies persistence, and safely deletes it.
@@ -327,7 +325,7 @@ Route (app)                       Revalidate  Expire
    ```
 2. In Project Settings -> Environment Variables, configure:
    - `DATABASE_URL`: Your pooled Neon connection string.
-   - `ADMIN_JWT_SECRET`: A secure 64-character secret.
+   - `CMS_JWT_SECRET`: A new random secret, at least 32 characters.
    - `NEXT_PUBLIC_SITE_URL`: `https://altafhossainraju.com`
 3. Trigger deployment:
    ```bash
