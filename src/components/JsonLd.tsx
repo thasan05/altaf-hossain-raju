@@ -1,6 +1,6 @@
 import React from "react";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
-import { LivePortfolioData } from "@/lib/dal";
+import type { LivePortfolioData } from "@/lib/site-data";
 
 interface JsonLdProps {
   profile?: LivePortfolioData["profile"];

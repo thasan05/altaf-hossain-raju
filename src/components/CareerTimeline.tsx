@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
-import { LivePortfolioData } from "@/lib/dal";
+import type { LivePortfolioData } from "@/lib/site-data";
 import { Award, Calendar, MapPin, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
 
 interface CareerTimelineProps {

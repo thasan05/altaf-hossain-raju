@@ -6,7 +6,7 @@ import {
   getSessionSecret,
   signAdminToken,
   verifyAdminToken,
-} from "../src/lib/session-token.ts";
+} from "../src/lib/auth/token.ts";
 
 const user = { id: "u1", email: "owner@example.test", name: "Owner", role: "superadmin" };
 const secret = "a".repeat(32);
@@ -17,7 +17,9 @@ afterEach(() => {
 
 test("signs and verifies with a configured secret", async () => {
   process.env.CMS_JWT_SECRET = secret;
-  assert.deepEqual(await verifyAdminToken(await signAdminToken(user)), user);
+  const { issuedAt, ...rest } = await verifyAdminToken(await signAdminToken(user));
+  assert.deepEqual(rest, user);
+  assert.ok(Math.abs(issuedAt - Date.now() / 1000) < 5);
 });
 
 test("refuses to sign when the secret is missing, blank or short", async () => {

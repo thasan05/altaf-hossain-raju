@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
-import { LivePortfolioData } from "@/lib/dal";
+import type { LivePortfolioData } from "@/lib/site-data";
 import { GraduationCap, Building2 } from "lucide-react";
 
 interface AboutSectionProps {

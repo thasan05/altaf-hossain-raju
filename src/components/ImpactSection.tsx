@@ -2,10 +2,11 @@
 
 import React from "react";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
-import { LivePortfolioData } from "@/lib/dal";
+import type { LivePortfolioData } from "@/lib/site-data";
 import { ShieldCheck, ArrowUpRight } from "lucide-react";
 
 interface ImpactSectionProps {
+  communitySite?: string;
   metrics?: LivePortfolioData["metrics"];
   sectionConfig?: {
     customTitle?: string | null;
@@ -13,7 +14,7 @@ interface ImpactSectionProps {
   };
 }
 
-export default function ImpactSection({ metrics: propMetrics, sectionConfig }: ImpactSectionProps = {}) {
+export default function ImpactSection({ metrics: propMetrics, communitySite, sectionConfig }: ImpactSectionProps = {}) {
   const allMetrics = (propMetrics || PORTFOLIO_DATA.metrics).filter(
     (m) => m.isPublished !== false
   );
@@ -122,7 +123,7 @@ export default function ImpactSection({ metrics: propMetrics, sectionConfig }: I
                 Audited Community Registry:
               </span>
               <a
-                href={PORTFOLIO_DATA.profile.contact.lcbWebsite}
+                href={communitySite || PORTFOLIO_DATA.profile.contact.lcbWebsite}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-[#D4AF37] hover:underline font-medium uppercase tracking-wider min-h-[44px]"

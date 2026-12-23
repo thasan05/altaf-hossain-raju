@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { SESSION_COOKIE_NAME, verifyAdminToken } from "@/lib/session-token";
+import { SESSION_COOKIE_NAME, verifyAdminToken } from "@/lib/auth/token";
 
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -22,19 +22,8 @@ export default async function proxy(request: NextRequest) {
     // For all other /admin routes, require authentication
     if (!isValid) {
       const loginUrl = new URL("/admin/login", request.url);
-      loginUrl.searchParams.set("from", pathname);
+      loginUrl.searchParams.set("redirect", pathname);
       return NextResponse.redirect(loginUrl);
-    }
-  }
-
-  // Protect /api/admin routes
-  if (pathname.startsWith("/api/admin")) {
-    const isValid = Boolean(
-      await verifyAdminToken(request.cookies.get(SESSION_COOKIE_NAME)?.value)
-    );
-
-    if (!isValid) {
-      return NextResponse.json({ error: "Unauthorized access to administrative API." }, { status: 401 });
     }
   }
 
@@ -42,5 +31,5 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/admin/:path*"],
 };

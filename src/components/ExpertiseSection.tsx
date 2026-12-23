@@ -2,7 +2,7 @@
 
 import React from "react";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
-import { LivePortfolioData } from "@/lib/dal";
+import type { LivePortfolioData } from "@/lib/site-data";
 import { TrendingUp, Layers, Users2, Share2, Rocket, GraduationCap } from "lucide-react";
 
 interface ExpertiseSectionProps {

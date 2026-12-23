@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_LOGIN_ATTEMPTS, allowLoginAttempt, clientIp } from "../src/lib/login-limit.ts";
+import { MAX_LOGIN_ATTEMPTS, allowLoginAttempt, clientIp } from "../src/lib/auth/login-limit.ts";
 
 test("allows attempts up to the limit and refuses the next one", async () => {
   let attempts = 0;

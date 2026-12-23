@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
-import { LivePortfolioData } from "@/lib/dal";
+import type { LivePortfolioData } from "@/lib/site-data";
 import LinkedinIcon from "@/components/icons/LinkedinIcon";
 import { Phone, Mail, MessageCircle, ArrowUp } from "lucide-react";
 
@@ -13,6 +13,7 @@ interface MobileBottomBarProps {
 export default function MobileBottomBar({ profile: propProfile }: MobileBottomBarProps = {}) {
   const profile = propProfile || PORTFOLIO_DATA.profile;
   const { contact } = profile;
+  const profileContact: LivePortfolioData["profile"]["contact"] = contact;
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
@@ -27,7 +28,7 @@ export default function MobileBottomBar({ profile: propProfile }: MobileBottomBa
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const whatsappNumber = contact.phone.replace(/[^0-9]/g, "");
+  const whatsappNumber = (profileContact.whatsappNumber || contact.phone).replace(/[^0-9]/g, "");
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=Hello%20Altaf%20Hossain%20Raju,%20reaching%20out%20via%20your%20portfolio.`;
 
   return (

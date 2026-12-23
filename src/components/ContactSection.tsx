@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useActionState, useEffect, useState } from "react";
+import { sendMessage, type MessageState } from "@/app/message";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
-import { LivePortfolioData } from "@/lib/dal";
+import type { LivePortfolioData } from "@/lib/site-data";
 import LinkedinIcon from "@/components/icons/LinkedinIcon";
 import {
   Mail,
@@ -27,20 +28,13 @@ interface ContactSectionProps {
 }
 
 export default function ContactSection({ profile: propProfile, sectionConfig }: ContactSectionProps = {}) {
-  const profile = propProfile || PORTFOLIO_DATA.profile;
+  const profile: LivePortfolioData["profile"] = propProfile || PORTFOLIO_DATA.profile;
   const { contact } = profile;
 
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    organization: "",
-    intent: "Keynote / Speaker Engagement",
-    message: "",
-    honeypot: "",
-  });
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [intent, setIntent] = useState("Keynote / Speaker Engagement");
+  const [state, send, sending] = useActionState<MessageState, FormData>(sendMessage, {});
+  const kept = state.values ?? {};
 
   // Sync intent from URL query or hash params (e.g. #contact?intent=speaker)
   useEffect(() => {
@@ -52,11 +46,11 @@ export default function ContactSection({ profile: propProfile, sectionConfig }: 
         const intentParam = fullUrl.searchParams.get("intent");
 
         if (intentParam === "speaker" || hash.includes("intent=speaker") || search.includes("intent=speaker")) {
-          setFormData((prev) => ({ ...prev, intent: "Keynote / Speaker Engagement" }));
+          setIntent("Keynote / Speaker Engagement");
         } else if (intentParam === "consultation" || hash.includes("intent=consultation") || search.includes("intent=consultation")) {
-          setFormData((prev) => ({ ...prev, intent: "Commercial Strategy & P&L" }));
+          setIntent("Commercial Strategy & P&L");
         } else if (intentParam === "mentorship" || hash.includes("intent=mentorship") || search.includes("intent=mentorship")) {
-          setFormData((prev) => ({ ...prev, intent: "Youth Mentorship & Masterclass" }));
+          setIntent("Youth Mentorship & Masterclass");
         }
       } catch {
         // Safe fallback in static contexts
@@ -74,41 +68,7 @@ export default function ContactSection({ profile: propProfile, sectionConfig }: 
     setTimeout(() => setCopiedEmail(false), 2500);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (formData.honeypot) {
-      return;
-    }
-
-    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
-      setStatus("error");
-      setErrorMessage("Please complete all required fields (Name, Email, and Message).");
-      return;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      setStatus("error");
-      setErrorMessage("Please enter a valid email address.");
-      return;
-    }
-
-    setStatus("submitting");
-
-    const subject = encodeURIComponent(`[Executive Inquiry - ${formData.intent}] from ${formData.name}`);
-    const body = encodeURIComponent(
-      `Name: ${formData.name}\nEmail: ${formData.email}\nOrganization: ${formData.organization || "N/A"}\nInquiry Type: ${formData.intent}\n\nMessage:\n${formData.message}`
-    );
-
-    window.location.href = `mailto:${contact.email}?subject=${subject}&body=${body}`;
-
-    setTimeout(() => {
-      setStatus("success");
-    }, 800);
-  };
-
-  const cleanPhone = contact.phone.replace(/[^0-9]/g, "");
+  const cleanPhone = (contact.whatsappNumber || contact.phone).replace(/[^0-9]/g, "");
   const whatsappUrl = `https://wa.me/${cleanPhone}?text=Hello%20Altaf%20Hossain%20Raju,%20reaching%20out%20via%20your%20portfolio.`;
 
   return (
@@ -231,23 +191,22 @@ export default function ContactSection({ profile: propProfile, sectionConfig }: 
               </div>
             </div>
 
-            {/* Corporate Supervisor References Note */}
-            <div className="pt-6 border-t border-white/[0.08]">
-              <div className="text-xs font-sans font-semibold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-2">
-                <Building className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
-                <span>Verified Corporate Supervisor References</span>
-              </div>
-              <div className="space-y-3 text-xs font-sans bg-[#070A11] p-5 border border-white/[0.06]">
-                <div>
-                  <div className="font-semibold text-slate-100 text-sm">Taifur Ferdous</div>
-                  <div className="text-slate-400">Head of NGM Sales &amp; Trade Marketing, Marico Bangladesh Limited</div>
+            {(contact.references?.length ?? 0) > 0 && (
+              <div className="pt-6 border-t border-white/[0.08]">
+                <div className="text-xs font-sans font-semibold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-2">
+                  <Building className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
+                  <span>Verified Corporate Supervisor References</span>
                 </div>
-                <div className="pt-3 border-t border-white/[0.06]">
-                  <div className="font-semibold text-slate-100 text-sm">Shovan Chakraborty</div>
-                  <div className="text-slate-400">Cluster Market Director, Robi Axiata PLC</div>
+                <div className="space-y-3 text-xs font-sans bg-[#070A11] p-5 border border-white/[0.06]">
+                  {contact.references!.map((r, i) => (
+                    <div key={r.name} className={i > 0 ? "pt-3 border-t border-white/[0.06]" : undefined}>
+                      <div className="font-semibold text-slate-100 text-sm">{r.name}</div>
+                      <div className="text-slate-400">{r.position}</div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
+            )}
 
           </div>
 
@@ -257,39 +216,38 @@ export default function ContactSection({ profile: propProfile, sectionConfig }: 
               Dispatch an Inquiry
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 font-light mb-8 max-w-[65ch]">
-              Select your inquiry objective below. Submitting will format and launch your email client with structured recipient telemetry.
+              Choose what this is about and write a short message. It goes straight to him.
             </p>
 
-            {status === "error" && (
+            {state.error && (
               <div
                 role="alert"
                 aria-live="polite"
                 className="mb-6 p-4 bg-red-500/10 border border-red-500/30 flex items-center gap-3 text-red-300 text-xs"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{errorMessage}</span>
+                <span>{state.error}</span>
               </div>
             )}
 
-            {status === "success" && (
+            {state.sent && (
               <div
                 role="alert"
                 aria-live="polite"
                 className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-3 text-emerald-300 text-xs"
               >
                 <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Your structured email draft has been prepared and opened in your email client.</span>
+                <span>Thank you. Your message has been sent.</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            {!state.sent && <form action={send} className="space-y-6">
+              <input type="hidden" name="subject" value={intent} />
               
               {/* Anti-spam Honeypot */}
               <input
                 type="text"
-                name="honeypot"
-                value={formData.honeypot}
-                onChange={(e) => setFormData({ ...formData, honeypot: e.target.value })}
+                name="website"
                 className="hidden"
                 tabIndex={-1}
                 aria-hidden="true"
@@ -316,10 +274,10 @@ export default function ContactSection({ profile: propProfile, sectionConfig }: 
                       type="button"
                       key={intentOption}
                       role="radio"
-                      aria-checked={formData.intent === intentOption}
-                      onClick={() => setFormData({ ...formData, intent: intentOption })}
+                      aria-checked={intent === intentOption}
+                      onClick={() => setIntent(intentOption)}
                       className={`px-4 py-3.5 min-h-[44px] text-xs font-sans text-left border transition-all flex items-center ${
-                        formData.intent === intentOption
+                        intent === intentOption
                           ? "bg-[#D4AF37] text-[#070A11] font-bold border-[#D4AF37] shadow-sm"
                           : "bg-[#070A11] border-white/10 text-slate-400 hover:text-white hover:border-[#D4AF37]/40"
                       }`}
@@ -340,8 +298,8 @@ export default function ContactSection({ profile: propProfile, sectionConfig }: 
                     type="text"
                     id="name"
                     required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    name="name"
+                  defaultValue={kept.name}
                     placeholder="e.g. Mahfuz Rahman"
                     className="w-full px-4 py-3.5 bg-[#070A11] border border-white/10 text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-[#D4AF37] transition-colors"
                   />
@@ -355,8 +313,8 @@ export default function ContactSection({ profile: propProfile, sectionConfig }: 
                     type="email"
                     id="email"
                     required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    name="email"
+                  defaultValue={kept.email}
                     placeholder="e.g. mahfuz@example.com"
                     className="w-full px-4 py-3.5 bg-[#070A11] border border-white/10 text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-[#D4AF37] transition-colors"
                   />
@@ -371,8 +329,8 @@ export default function ContactSection({ profile: propProfile, sectionConfig }: 
                 <input
                   type="text"
                   id="organization"
-                  value={formData.organization}
-                  onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
+                  name="organization"
+                  defaultValue={kept.organization}
                   placeholder="e.g. Multinational, University, Chamber"
                   className="w-full px-4 py-3.5 bg-[#070A11] border border-white/10 text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-[#D4AF37] transition-colors"
                 />
@@ -387,8 +345,8 @@ export default function ContactSection({ profile: propProfile, sectionConfig }: 
                   id="message"
                   required
                   rows={4}
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  name="message"
+                  defaultValue={kept.message}
                   placeholder="Describe the opportunity, keynote date, venue, or commercial agenda..."
                   className="w-full px-4 py-3.5 bg-[#070A11] border border-white/10 text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-[#D4AF37] transition-colors resize-none"
                 />
@@ -397,14 +355,14 @@ export default function ContactSection({ profile: propProfile, sectionConfig }: 
               {/* Submit CTA */}
               <button
                 type="submit"
-                disabled={status === "submitting"}
+                disabled={sending}
                 className="w-full py-4 min-h-[48px] text-xs font-sans uppercase tracking-widest font-bold text-[#070A11] bg-[#D4AF37] hover:bg-[#d8b56f] transition-colors flex items-center justify-center gap-2 shadow-sm"
               >
-                <span>{status === "submitting" ? "Synthesizing Mail Draft..." : "Dispatch Executive Inquiry"}</span>
+                <span>{sending ? "Sending" : "Send message"}</span>
                 <Send className="w-4 h-4" aria-hidden="true" />
               </button>
 
-            </form>
+            </form>}
           </div>
 
         </div>
