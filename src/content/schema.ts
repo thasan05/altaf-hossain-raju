@@ -5,7 +5,7 @@ import type { DocKey } from "./types.ts";
  * every save is checked against it, so a field can't exist in one place only.
  */
 export type Field =
-  | { type: "text" | "long" | "link" | "image" | "email"; label: string; help?: string; max?: number; required?: boolean }
+  | { type: "text" | "long" | "link" | "site" | "image" | "email"; label: string; help?: string; max?: number; required?: boolean }
   | { type: "number"; label: string; min: number; max: number; help?: string }
   | { type: "toggle"; label: string; help?: string }
   | { type: "choice"; label: string; options: { value: string; label: string }[]; help?: string }
@@ -89,7 +89,7 @@ export const schema: Record<DocKey, DocSchema> = {
   },
   seo: {
     title: "Search and sharing", group: "Settings", help: "What Google and social media show.",
-    fields: { title: text("Page title", 120), description: long("Description", 320), keywords: strings("Keywords", "keyword", 80, 30), image: image("Sharing image"), url: link("Website address") },
+    fields: { title: text("Page title", 120), description: long("Description", 320), keywords: strings("Keywords", "keyword", 80, 30), image: image("Sharing image"), url: { type: "site", label: "Website address", required: true, help: "The full address, for example https://example.com." } },
   },
 };
 
@@ -100,6 +100,12 @@ export class ContentError extends Error {}
 
 const LINK = /^(https:\/\/[^\s"'<>]+|mailto:[^\s"'<>]+|#[\w-]+|\/(?!\/)[^\s"'<>]*)$/;
 const IMAGE = /^\/((images|logos)\/[\w.-]+|media\/[\w-]+)$/;
+/** The address of a whole website, tidied up, or null. Page addresses and sharing links are built on it, so it has to be complete. */
+export function webOrigin(value: string): string | null {
+  const url = URL.canParse(value) ? new URL(value) : null;
+  return url?.protocol === "https:" && url.hostname.includes(".") ? url.origin : null;
+}
+
 const EMAIL = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 
 function cleanField(field: Field, value: unknown, path: string): unknown {
@@ -132,6 +138,7 @@ function cleanField(field: Field, value: unknown, path: string): unknown {
       if (!s) { if (field.required) fail("this can't be empty."); return ""; }
       if (s.length > (field.max ?? 400)) fail(`keep it under ${field.max ?? 400} characters.`);
       if (field.type === "link" && !LINK.test(s)) fail("start links with https://, mailto:, / or #.");
+      if (field.type === "site") return webOrigin(s) ?? fail("enter the full address, for example https://example.com.");
       if (field.type === "image" && !IMAGE.test(s)) fail("choose a photo from the library.");
       if (field.type === "email" && !EMAIL.test(s)) fail("that doesn't look like an email address.");
       return s;

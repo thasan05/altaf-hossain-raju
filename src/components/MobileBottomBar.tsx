@@ -1,17 +1,15 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import type { LivePortfolioData } from "@/lib/site-data";
 import LinkedinIcon from "@/components/icons/LinkedinIcon";
 import { Phone, Mail, MessageCircle, ArrowUp } from "lucide-react";
 
 interface MobileBottomBarProps {
-  profile?: LivePortfolioData["profile"];
+  profile: LivePortfolioData["profile"];
 }
 
-export default function MobileBottomBar({ profile: propProfile }: MobileBottomBarProps = {}) {
-  const profile = propProfile || PORTFOLIO_DATA.profile;
+export default function MobileBottomBar({ profile }: MobileBottomBarProps) {
   const { contact } = profile;
   const profileContact: LivePortfolioData["profile"]["contact"] = contact;
   const [showScrollTop, setShowScrollTop] = useState(false);

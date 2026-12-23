@@ -2,7 +2,6 @@
 
 import React, { useActionState, useEffect, useState } from "react";
 import { sendMessage, type MessageState } from "@/app/message";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import type { LivePortfolioData } from "@/lib/site-data";
 import LinkedinIcon from "@/components/icons/LinkedinIcon";
 import {
@@ -20,15 +19,14 @@ import {
 } from "lucide-react";
 
 interface ContactSectionProps {
-  profile?: LivePortfolioData["profile"];
+  profile: LivePortfolioData["profile"];
   sectionConfig?: {
     customTitle?: string | null;
     customSubtitle?: string | null;
   };
 }
 
-export default function ContactSection({ profile: propProfile, sectionConfig }: ContactSectionProps = {}) {
-  const profile: LivePortfolioData["profile"] = propProfile || PORTFOLIO_DATA.profile;
+export default function ContactSection({ profile, sectionConfig }: ContactSectionProps) {
   const { contact } = profile;
 
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -51,6 +49,12 @@ export default function ContactSection({ profile: propProfile, sectionConfig }: 
           setIntent("Commercial Strategy & P&L");
         } else if (intentParam === "mentorship" || hash.includes("intent=mentorship") || search.includes("intent=mentorship")) {
           setIntent("Youth Mentorship & Masterclass");
+        }
+        // "#contact?intent=…" matches no element, so the browser doesn't scroll by itself.
+        // The plain address afterwards lets the same button work a second time.
+        if (hash.startsWith("#contact?")) {
+          document.getElementById("contact")?.scrollIntoView();
+          window.history.replaceState(null, "", "#contact");
         }
       } catch {
         // Safe fallback in static contexts

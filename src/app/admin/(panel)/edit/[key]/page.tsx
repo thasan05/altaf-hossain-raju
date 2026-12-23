@@ -15,12 +15,12 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
   const { open } = await searchParams;
   const entry = typeof open === "string" && /^\w+\.\d+$/.test(open) ? open : "";
   if (!isDocKey(key)) notFound();
-  const [drafts, states, revisions, uploads] = await Promise.all([getDrafts(), getStates(), getRevisions(key), getUploads()]);
-  const state = states.find((s) => s.key === key)!;
+  const state = (await getStates()).find((s) => s.key === key)!; // before the content, so its version is never newer than what is shown
+  const [drafts, revisions, uploads] = await Promise.all([getDrafts(), getRevisions(key), getUploads()]);
   return (
     <Editor
       key={key + entry} docKey={key} writing={aiReady()} open={entry} schema={schema[key]} initial={drafts[key] as unknown as Record<string, unknown>}
-      hasDraft={state.hasDraft} revisions={revisions.map((r) => ({ id: r.id, label: `${when(r.published_at)}${r.published_by ? ` by ${r.published_by}` : ""}` }))}
+      hasDraft={state.hasDraft} version={state.version} revisions={revisions.map((r) => ({ id: r.id, label: `${when(r.published_at)}${r.published_by ? ` by ${r.published_by}` : ""}` }))}
       photos={[...uploads.map((u) => ({ src: `/media/${u.id}`, name: u.filename })), ...builtIn]}
     />
   );

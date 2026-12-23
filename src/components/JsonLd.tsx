@@ -1,13 +1,11 @@
 import React from "react";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import type { LivePortfolioData } from "@/lib/site-data";
 
 interface JsonLdProps {
-  profile?: LivePortfolioData["profile"];
+  profile: LivePortfolioData["profile"];
 }
 
-export default function JsonLd({ profile: propProfile }: JsonLdProps = {}) {
-  const profile = propProfile || PORTFOLIO_DATA.profile;
+export default function JsonLd({ profile }: JsonLdProps) {
 
   const schema = {
     "@context": "https://schema.org",
@@ -72,7 +70,7 @@ export default function JsonLd({ profile: propProfile }: JsonLdProps = {}) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
     />
   );
 }

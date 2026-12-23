@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- small previews of files already sized for the web */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { uploadPhoto } from "@/app/admin/actions";
 
 export interface PhotoChoice { src: string; name: string }
@@ -49,7 +49,10 @@ export function Uploader({ onDone }: { onDone?: (p: PhotoChoice) => void }) {
 
 export function PhotoPicker({ value, label, photos, onAdd, onChange }: { value: string; label: string; photos: PhotoChoice[]; onAdd: (p: PhotoChoice) => void; onChange: (src: string) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const pick = (src: string) => { onChange(src); dialog.current?.close(); };
+  // An upload can finish after more typing, so use the form as it is by then.
+  const latest = useRef(onChange);
+  useEffect(() => { latest.current = onChange; }, [onChange]);
+  const pick = (src: string) => { if (dialog.current) { latest.current(src); dialog.current.close(); } };
   return (
     <div className="picker">
       {value ? <img src={value} alt="" /> : <span className="picker-empty">No photo yet</span>}

@@ -8,6 +8,8 @@ export const statements = [
   `CREATE TABLE IF NOT EXISTS cms_documents (
     key TEXT PRIMARY KEY, draft JSONB, published JSONB,
     draft_saved_at TIMESTAMPTZ, published_at TIMESTAMPTZ, updated_by TEXT)`,
+  // Counts every change to a part, so an editor opened earlier can tell that it is out of date.
+  `ALTER TABLE cms_documents ADD COLUMN IF NOT EXISTS version INT NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS edited_in TEXT`,
   `CREATE TABLE IF NOT EXISTS cms_revisions (
     id BIGSERIAL PRIMARY KEY, key TEXT NOT NULL, content JSONB NOT NULL,
     published_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), published_by TEXT)`,

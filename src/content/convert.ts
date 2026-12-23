@@ -1,5 +1,5 @@
 import type { LivePortfolioData } from "../lib/site-data.ts";
-import { SECTION_NAMES } from "./schema.ts";
+import { SECTION_NAMES, webOrigin } from "./schema.ts";
 import type { SiteDocs } from "./types.ts";
 
 const str = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));
@@ -42,7 +42,7 @@ export function fromLegacy(d: LivePortfolioData): SiteDocs {
     leadership: { items: d.leadershipRoles.map((r) => ({ role: str(r.role), organization: str(r.organization), period: str(r.period), show: shown(r) })) },
     press: { items: d.mediaCoverage.map((m) => ({ title: str(m.title), outlet: str(m.outlet), date: str(m.date), category: str(m.category), summary: str(m.summary), quote: str(m.highlightQuote), linkLabel: str(m.linkText), link: str(m.url), show: shown(m) })) },
     testimonials: { items: d.testimonials.map((t) => ({ name: str(t.name), role: str(t.role), organization: str(t.organization), quote: str(t.quote), context: str(t.context), show: shown(t) })) },
-    seo: { title: str(d.customization.siteTitle), description: str(d.customization.metaDescription), keywords: strs(d.customization.keywords), image: str(d.customization.ogImageUrl), url: str(d.customization.canonicalUrl) },
+    seo: { title: str(d.customization.siteTitle), description: str(d.customization.metaDescription), keywords: strs(d.customization.keywords), image: str(d.customization.ogImageUrl), url: webOrigin(str(d.customization.canonicalUrl)) ?? "https://altafhossainraju.com" },
     layout: {
       sections: [...order, ...Object.keys(SECTION_NAMES).filter((k) => !order.includes(k))].map((key) => {
         const s = known.get(key);

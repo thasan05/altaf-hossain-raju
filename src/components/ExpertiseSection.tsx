@@ -1,25 +1,24 @@
 "use client";
 
 import React from "react";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import type { LivePortfolioData } from "@/lib/site-data";
 import { TrendingUp, Layers, Users2, Share2, Rocket, GraduationCap } from "lucide-react";
 
 interface ExpertiseSectionProps {
-  areasOfExpertise?: LivePortfolioData["areasOfExpertise"];
+  areasOfExpertise: LivePortfolioData["areasOfExpertise"];
   sectionConfig?: {
     customTitle?: string | null;
     customSubtitle?: string | null;
   };
 }
 
-export default function ExpertiseSection({ areasOfExpertise: propAreas, sectionConfig }: ExpertiseSectionProps = {}) {
-  const areasOfExpertise = (propAreas || PORTFOLIO_DATA.areasOfExpertise).filter(
+export default function ExpertiseSection({ areasOfExpertise: propAreas, sectionConfig }: ExpertiseSectionProps) {
+  const areasOfExpertise = propAreas.filter(
     (a) => a.isPublished !== false
   );
 
   // Group into thematic strategic tiers
-  const primaryCommercial = areasOfExpertise[0] || PORTFOLIO_DATA.areasOfExpertise[0];
+  const primaryCommercial = areasOfExpertise[0];
   const secondaryCommercial = areasOfExpertise.slice(1, 3);
   const youthAndMentorship = areasOfExpertise.slice(3, 5);
   const pmpGovernance = areasOfExpertise[5] || areasOfExpertise[areasOfExpertise.length - 1] || primaryCommercial;

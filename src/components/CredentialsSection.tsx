@@ -2,13 +2,12 @@
 
 import React from "react";
 import Image from "next/image";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import type { LivePortfolioData } from "@/lib/site-data";
 import { ShieldCheck, Award } from "lucide-react";
 
 interface CredentialsSectionProps {
-  credentials?: LivePortfolioData["credentials"];
-  awards?: LivePortfolioData["awards"];
+  credentials: LivePortfolioData["credentials"];
+  awards: LivePortfolioData["awards"];
   sectionConfig?: {
     customTitle?: string | null;
     customSubtitle?: string | null;
@@ -19,11 +18,11 @@ export default function CredentialsSection({
   credentials: propCredentials,
   awards: propAwards,
   sectionConfig,
-}: CredentialsSectionProps = {}) {
-  const credentials = (propCredentials || PORTFOLIO_DATA.credentials).filter(
+}: CredentialsSectionProps) {
+  const credentials = propCredentials.filter(
     (c) => c.isPublished !== false
   );
-  const awards = (propAwards || PORTFOLIO_DATA.awards).filter(
+  const awards = propAwards.filter(
     (a) => a.isPublished !== false
   );
 

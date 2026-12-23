@@ -30,6 +30,7 @@ export async function sendMessage(_: MessageState, form: FormData): Promise<Mess
     if (Number(row.attempts) > PER_HOUR) return { error: "That's a lot of messages in one hour. Please try again later.", values };
     await query(`INSERT INTO cms_messages (name, email, organization, subject, message) VALUES ($1,$2,$3,$4,$5)`,
       [values.name, values.email, values.organization, values.subject, values.message]);
+    await query(`DELETE FROM cms_message_limits WHERE window_started_at < NOW() - INTERVAL '1 day'`); // addresses aren't kept
     return { sent: true };
   } catch (e) {
     console.error("[contact]", (e as Error).message);

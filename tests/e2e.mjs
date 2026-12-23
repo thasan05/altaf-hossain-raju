@@ -97,6 +97,50 @@ await page.locator(".item-body").waitFor();
 await page.goto(`${site}/admin/edit/profile`);
 done("typing saves a draft, the preview follows, and search opens an entry");
 
+// Leaving and coming back: the Back button, and an entry that isn't finished yet
+await page.getByLabel("Introduction").fill("Kept through the Back button.");
+await saved("Draft saved");
+await page.getByRole("link", { name: "Career", exact: true }).click();
+await page.getByRole("button", { name: "Add a job" }).click();
+await page.locator(".item-body").getByLabel("Job title").fill("Half-typed Job");
+await saved("Not saved yet");
+await page.goBack();
+await page.getByRole("heading", { name: "Profile" }).waitFor();
+assert.equal(await page.getByLabel("Introduction").inputValue(), "Kept through the Back button.");
+await page.getByRole("link", { name: "Career", exact: true }).click();
+await page.getByRole("button", { name: "Half-typed Job", exact: true }).waitFor();
+await page.getByRole("button", { name: "Remove Half-typed Job" }).click();
+await saved("Draft saved");
+done("the Back button and unfinished entries lose nothing");
+
+// The same part open in two windows
+await page.goto(`${site}/admin/edit/contact`);
+const second = await page.context().newPage();
+second.on("dialog", (d) => d.accept());
+await second.goto(`${site}/admin/edit/contact`);
+const address = await page.getByLabel("Address", { exact: true }).inputValue();
+await page.getByLabel("Address", { exact: true }).fill("From the first window");
+await page.getByRole("button", { name: "Publish", exact: true }).click();
+await saved("Published");
+await second.getByLabel("Origin").fill("From the second window");
+await second.getByText("after you opened it here").waitFor();
+assert.ok((await live()).includes("From the first window"));
+assert.equal((await db.query("SELECT draft FROM cms_documents WHERE key = 'contact'")).rows[0].draft, null);
+await second.getByRole("button", { name: "Load the other version" }).click();
+await second.waitForFunction(() => [...document.querySelectorAll("input")].some((i) => i.value === "From the first window"));
+await second.close();
+await page.getByLabel("Address", { exact: true }).fill(address);
+await page.getByRole("button", { name: "Publish", exact: true }).click();
+await saved("Published");
+await page.goto(`${site}/admin`);
+await page.getByRole("button", { name: "Publish all drafts" }).click();
+await page.getByText(/Published \d parts?\./).waitFor();
+await page.goto(`${site}/admin/edit/profile`);
+await page.getByLabel("Introduction").fill(before);
+await page.getByRole("button", { name: "Publish", exact: true }).click();
+await saved("Published");
+done("a window opened earlier can't undo newer work without asking");
+
 // Backup: downloads, comes back as drafts, and a bad file changes nothing
 const backup = await (await page.context().request.get(`${site}/admin/backup-file`)).json();
 assert.equal((await fetch(`${site}/admin/backup-file`, { redirect: "manual" })).status, 307);
@@ -123,6 +167,12 @@ await page.getByLabel("LinkedIn address").fill("javascript:alert(1)");
 await page.getByRole("button", { name: "Publish", exact: true }).click();
 await saved("start links with");
 done("unsafe links are refused with a reason");
+await page.goto(`${site}/admin/edit/seo`);
+await page.getByLabel("Website address").fill("#contact");
+await page.getByRole("button", { name: "Publish", exact: true }).click();
+await saved("full address");
+assert.equal((await fetch(site)).status, 200);
+done("a website address that would break the page is refused");
 
 // Lists: add, reorder, hide, remove
 await page.goto(`${site}/admin/edit/leadership`);
@@ -180,6 +230,8 @@ done("a photo uploads, appears on the site, and can't be deleted while in use");
 const visitor = await (await browser.newContext()).newPage();
 visitor.on("pageerror", (e) => errors.push(e.message));
 await visitor.goto(site);
+await visitor.getByRole("link", { name: "Book Keynote" }).first().click();
+await visitor.waitForFunction(() => Math.abs(document.getElementById("contact").getBoundingClientRect().top) < 200);
 await visitor.getByLabel("Your Full Name").fill("Visitor One");
 await visitor.getByRole("textbox", { name: "Email Address" }).fill("visitor@example.com");
 await visitor.getByLabel("Scope of Inquiry").fill("Hello, <b>this</b> is a test message.");

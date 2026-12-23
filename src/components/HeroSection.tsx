@@ -2,12 +2,11 @@
 
 import React from "react";
 import Image from "next/image";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import type { LivePortfolioData } from "@/lib/site-data";
 import { ArrowDown, ArrowUpRight, Award, Users, ShieldCheck, GraduationCap } from "lucide-react";
 
 interface HeroSectionProps {
-  profile?: LivePortfolioData["profile"];
+  profile: LivePortfolioData["profile"];
   sectionConfig?: {
     customTitle?: string | null;
     customSubtitle?: string | null;
@@ -16,8 +15,7 @@ interface HeroSectionProps {
 
 const PROOF_ICONS = [Award, Users, ShieldCheck, GraduationCap];
 
-export default function HeroSection({ profile: propProfile, sectionConfig }: HeroSectionProps = {}) {
-  const profile: LivePortfolioData["profile"] = propProfile || PORTFOLIO_DATA.profile;
+export default function HeroSection({ profile, sectionConfig }: HeroSectionProps) {
 
   const proof = profile.proof ?? [];
   const tags = profile.tags ?? [];

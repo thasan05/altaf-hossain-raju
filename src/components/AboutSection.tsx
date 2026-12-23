@@ -2,13 +2,12 @@
 
 import React from "react";
 import Image from "next/image";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import type { LivePortfolioData } from "@/lib/site-data";
 import { GraduationCap, Building2 } from "lucide-react";
 
 interface AboutSectionProps {
-  profile?: LivePortfolioData["profile"];
-  leadershipRoles?: LivePortfolioData["leadershipRoles"];
+  profile: LivePortfolioData["profile"];
+  leadershipRoles: LivePortfolioData["leadershipRoles"];
   sectionConfig?: {
     customTitle?: string | null;
     customSubtitle?: string | null;
@@ -16,12 +15,11 @@ interface AboutSectionProps {
 }
 
 export default function AboutSection({
-  profile: propProfile,
+  profile,
   leadershipRoles: propLeadershipRoles,
   sectionConfig,
-}: AboutSectionProps = {}) {
-  const profile = propProfile || PORTFOLIO_DATA.profile;
-  const leadershipRoles = (propLeadershipRoles || PORTFOLIO_DATA.leadershipRoles).filter(
+}: AboutSectionProps) {
+  const leadershipRoles = propLeadershipRoles.filter(
     (r) => r.isPublished !== false
   );
 

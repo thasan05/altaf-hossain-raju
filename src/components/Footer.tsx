@@ -1,17 +1,15 @@
 "use client";
 
 import React from "react";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import type { LivePortfolioData } from "@/lib/site-data";
 import LinkedinIcon from "@/components/icons/LinkedinIcon";
 import { ArrowUp, Mail, ExternalLink } from "lucide-react";
 
 interface FooterProps {
-  profile?: LivePortfolioData["profile"];
+  profile: LivePortfolioData["profile"];
 }
 
-export default function Footer({ profile: propProfile }: FooterProps = {}) {
-  const profile = propProfile || PORTFOLIO_DATA.profile;
+export default function Footer({ profile }: FooterProps) {
   const currentYear = 2026;
 
   const scrollToTop = () => {

@@ -10,12 +10,20 @@ import { AI_PER_HOUR, aiReady, askClaude, isAiAction, MAX_AI_TEXT } from "@/lib/
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { getAdminSession, removeAdminSession, setAdminSession } from "@/lib/auth/session";
 import { adminRedirectPath, getSessionSecret, SessionSecretError } from "@/lib/auth/token";
-import { discardDraft, getPublished, getDrafts, log, publishDraft, restoreRevision, saveDraft } from "@/lib/cms/store";
+import { ChangedError, discardDraft, log, publishDraft, restoreRevision, saveDraft, type Base } from "@/lib/cms/store";
 import { query, queryOne } from "@/lib/db/client";
 import { ensureSchema } from "@/lib/db/schema";
 import { imageKind } from "@/lib/cms/image";
 
-export interface Result { ok?: string; error?: string }
+export interface Result {
+  ok?: string; error?: string;
+  /** Sent back so the sign-in form keeps it. */
+  username?: string;
+  /** The saved version, for the next save from the same editor. */
+  version?: number;
+  /** The save was refused, because this part changed after the editor was opened. */
+  changed?: { version: number; text: string };
+}
 
 /** Every action below starts here, because actions can be called without opening a page. */
 async function admin() {
@@ -24,8 +32,12 @@ async function admin() {
   return session;
 }
 
-function problem(e: unknown): Result {
+/** What the editor says it started from. Anything unexpected counts as out of date. */
+const baseOf = (b: Base): Base => ({ version: Number.isInteger(b?.version) ? b.version : -1, tab: String(b?.tab ?? "").slice(0, 40) || "none" });
+
+function problem(e: unknown, me?: string): Result {
   if (e instanceof ContentError) return { error: e.message };
+  if (e instanceof ChangedError) return { changed: { version: e.version, text: `${!e.by || e.by === me ? "This page was changed in another window" : `${e.by} changed this page`} after you opened it here.` } };
   console.error("[admin]", e);
   return { error: "That didn't save. Check the connection and try again." };
 }
@@ -35,7 +47,7 @@ const refreshSite = () => revalidatePath("/", "layout");
 export async function signIn(_: Result, form: FormData): Promise<Result> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
-  if (!email || !password) return { error: "Enter your email and password." };
+  if (!email || !password) return { error: "Enter your email and password.", username: email };
   try {
     getSessionSecret(); // refuse before looking at the password if a session can't be signed
     await ensureSchema();
@@ -45,7 +57,7 @@ export async function signIn(_: Result, form: FormData): Promise<Result> {
       `SELECT id, email, name, password_hash, role FROM admin_users WHERE LOWER(email) = $1`, [email]);
     // Compare against something even when the user doesn't exist, so timing gives nothing away.
     const ok = await verifyPassword(password, user?.password_hash ?? "$2b$10$Ss3PenoAJa1zkHVzJEkMDe98q0nF0dX1ef.JXBm6TaHLRNNsryCpa");
-    if (!user || !ok) return { error: "That email and password don't match." };
+    if (!user || !ok) return { error: "That email and password don't match.", username: email };
     await setAdminSession({ id: user.id, email: user.email, name: user.name, role: user.role });
     await clearLoginAttempts(query as never, ip);
     await query(`UPDATE admin_users SET last_login_at = NOW() WHERE id = $1`, [user.id]);
@@ -80,26 +92,25 @@ export async function changePassword(_: Result, form: FormData): Promise<Result>
   } catch (e) { return problem(e); }
 }
 
-export async function saveDoc(key: string, value: unknown, publish: boolean): Promise<Result> {
+export async function saveDoc(key: string, value: unknown, publish: boolean, base: Base): Promise<Result> {
   const me = await admin();
   if (!isDocKey(key)) return { error: "Unknown page." };
   try {
-    await saveDraft(key, value, me.email);
-    if (publish) { await publishDraft(key, me.email); refreshSite(); }
+    let version = await saveDraft(key, value, me.email, baseOf(base));
+    if (publish) { version = (await publishDraft(key, me.email)) ?? version; refreshSite(); }
     await log(publish ? "PUBLISH" : "SAVE_DRAFT", "content", key, `${publish ? "Published" : "Saved a draft of"} ${schema[key].title}`, me.email);
     revalidatePath("/admin", "layout");
-    return { ok: publish ? "Published. The site now shows this version." : "Draft saved. Visitors still see the published version." };
-  } catch (e) { return problem(e); }
+    return { ok: publish ? "Published. The site now shows this version." : "Draft saved. Visitors still see the published version.", version };
+  } catch (e) { return problem(e, me.email); }
 }
 
 /** Keeps work in progress while typing. Not logged, and unfinished work is left alone rather than reported as an error. */
-export async function autosave(key: string, value: unknown): Promise<Result & { unfinished?: string }> {
+export async function autosave(key: string, value: unknown, base: Base): Promise<Result & { unfinished?: string }> {
   const me = await admin();
   if (!isDocKey(key)) return { error: "Unknown page." };
   try {
-    await saveDraft(key, value, me.email);
-    return { ok: "Draft saved." };
-  } catch (e) { return e instanceof ContentError ? { unfinished: e.message } : problem(e); }
+    return { ok: "Draft saved.", version: await saveDraft(key, value, me.email, baseOf(base)) };
+  } catch (e) { return e instanceof ContentError ? { unfinished: e.message } : problem(e, me.email); }
 }
 
 export async function writingHelp(action: string, text: string, label: string, note: string, max: number): Promise<{ text?: string; error?: string }> {
@@ -145,14 +156,14 @@ export async function restoreBackup(_: Result, form: FormData): Promise<Result> 
 
 export async function publishAll(): Promise<Result> {
   const me = await admin();
+  let n = 0;
   try {
-    let n = 0;
     for (const k of docKeys) if (await publishDraft(k, me.email)) n++;
     if (n) await log("PUBLISH", "content", "all", `Published ${n} ${n === 1 ? "part" : "parts"} at once`, me.email);
     refreshSite();
     revalidatePath("/admin", "layout");
     return { ok: n ? `Published ${n} ${n === 1 ? "part" : "parts"}.` : "There was nothing to publish." };
-  } catch (e) { return problem(e); }
+  } catch (e) { if (n) refreshSite(); return problem(e); }
 }
 
 export async function addPerson(_: Result, form: FormData): Promise<Result> {
@@ -230,9 +241,8 @@ export async function deletePhoto(id: string): Promise<Result> {
   const me = await admin();
   if (!/^[\w-]{36}$/.test(id)) return { error: "Unknown photo." };
   try {
-    const src = `/media/${id}`;
-    const [live, drafts] = await Promise.all([getPublished(), getDrafts()]);
-    if (JSON.stringify([live, drafts]).includes(src)) return { error: "This photo is used on the site or in a draft. Replace it there first." };
+    const used = await queryOne(`SELECT key FROM cms_documents WHERE strpos(CONCAT(draft::text, published::text), $1) > 0 LIMIT 1`, [`/media/${id}`]);
+    if (used) return { error: "This photo is used on the site or in a draft. Replace it there first." };
     await query(`DELETE FROM cms_media WHERE id = $1`, [id]);
     await log("DELETE", "photo", id, "Deleted a photo", me.email);
     revalidatePath("/admin/photos");

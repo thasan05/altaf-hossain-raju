@@ -2,13 +2,12 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import type { LivePortfolioData } from "@/lib/site-data";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 
 interface NavbarProps {
   sections?: LivePortfolioData["sections"];
-  profile?: LivePortfolioData["profile"];
+  profile: LivePortfolioData["profile"];
 }
 
 const defaultNavLinks = [
@@ -22,8 +21,7 @@ const defaultNavLinks = [
   { name: "Contact", href: "#contact" },
 ];
 
-export default function Navbar({ sections: propSections, profile: propProfile }: NavbarProps = {}) {
-  const profile = propProfile || PORTFOLIO_DATA.profile;
+export default function Navbar({ sections: propSections, profile }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
