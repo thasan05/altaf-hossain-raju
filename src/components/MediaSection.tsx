@@ -1,20 +1,19 @@
 "use client";
 
 import React from "react";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
-import { LivePortfolioData } from "@/lib/dal";
+import type { LivePortfolioData } from "@/lib/site-data";
 import { ExternalLink, Newspaper } from "lucide-react";
 
 interface MediaSectionProps {
-  mediaCoverage?: LivePortfolioData["mediaCoverage"];
+  mediaCoverage: LivePortfolioData["mediaCoverage"];
   sectionConfig?: {
     customTitle?: string | null;
     customSubtitle?: string | null;
   };
 }
 
-export default function MediaSection({ mediaCoverage: propMedia, sectionConfig }: MediaSectionProps = {}) {
-  const mediaCoverage = (propMedia || PORTFOLIO_DATA.mediaCoverage).filter(
+export default function MediaSection({ mediaCoverage: propMedia, sectionConfig }: MediaSectionProps) {
+  const mediaCoverage = propMedia.filter(
     (item) => item.isPublished !== false
   );
 

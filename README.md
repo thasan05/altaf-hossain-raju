@@ -6,20 +6,18 @@ Built with **Next.js 16 (Turbopack, React 19, Tailwind CSS v4)**, **Neon Serverl
 
 ---
 
-## Key Features
+## Key features
 
-- **Full-Spectrum Content Management**: 100% of the portfolio content (Hero, Bio, Impact Metrics, Career Timeline, Ventures, Competencies, Speaking, Credentials, Awards, Affiliations, Press Coverage, Testimonials, Contact Channels, and Site Settings) is manageable via an authenticated admin dashboard.
-- **Dynamic Layout & Section Control**: Drag-and-drop ordering and instant visibility toggles for all 11 homepage sections.
-- **Integrated Media Asset Vault**: Upload, catalog, search, and embed imagery across every section form with direct preview and alt text management.
-- **Enterprise-Grade Security**: HS256 JWT tokens using WebCrypto `jose`, 10-round `bcryptjs` password hashing, Next.js 16 `proxy.ts` route protection, and forensic `activity_logs` audit trail.
-- **Zero-Downtime Resilience**: Data Access Layer (`src/lib/dal.ts`) automatically falls back to curated static datasets if database connectivity is ever interrupted.
-- **Executive Broadsheet Aesthetic**: Respects `DESIGN.md` guidelines with `Newsreader` editorial serifs, `Manrope` sans-serif hierarchy, subtle gold `#D4AF37` hairline borders, and full WCAG AA contrast.
+- Every part of the site is edited at `/admin`: drafts that save themselves, a live preview beside the form, and a history of published versions. If the same part was changed in another window or by someone else, the panel asks before replacing it.
+- Sections can be reordered, hidden and given new headings.
+- Photo library, contact messages, search, backup, and accounts for other people.
+- Without a database the public site shows its built-in content.
 
 ---
 
 ## Technology Stack
 
-- **Framework**: Next.js 16.4.3 (App Router, Turbopack, Partial Prerendering, Component Caching)
+- **Framework**: Next.js 16.5 (App Router, Turbopack)
 - **UI Library**: React 19.3.0, Lucide React, Framer Motion
 - **Styling**: Tailwind CSS v4
 - **Database**: PostgreSQL 16 hosted on Neon Serverless (`@neondatabase/serverless`)
@@ -42,17 +40,22 @@ npm install
 Create `.env.local` in the project root:
 
 ```env
-DATABASE_URL="postgresql://user:password@ep-rapid-wave-b5i11t1d-pooler.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require"
-ADMIN_JWT_SECRET="your-secure-random-jwt-secret-key-at-least-32-chars"
-NEXT_PUBLIC_SITE_URL="https://altafhossainraju.com"
+DATABASE_URL="postgresql://user:password@your-host/neondb?sslmode=require"
+# Generate with: openssl rand -hex 32
+CMS_JWT_SECRET=""
+# Optional. Turns on writing help (Claude, billed to your Anthropic account, 40 requests an hour at most)
+ANTHROPIC_API_KEY=""
 ```
 
-### 3. Run Database Migrations & Seed Data
+`CMS_JWT_SECRET` signs admin sessions and must be at least 32 characters. There is no default: without it the public site works as usual and admin sign-in is switched off. Changing it signs everyone out.
+
+### 3. Create the first admin
 
 ```bash
-node scripts/migrate.js
-node scripts/seed.js
+npm run admin:create
 ```
+
+Tables are created on first use. For a PostgreSQL server on your own computer, run `npm run db:local` in another window first.
 
 ### 4. Run Development Server
 
@@ -68,24 +71,25 @@ npm run dev
 ## Administrative Access
 
 - **Login URL**: `/admin/login`
-- **Initial Email**: `admin@altafhossainraju.com`
-- **Initial Password**: `AdminRaju2026!Secure`
-
-*(Change this password immediately via Admin Panel -> Security -> Change Password).*
+- **First admin user**: `npm run admin:create`. There is no default account. Add others under Who can sign in.
+- **Change a password**: under Password in the panel, or `npm run admin:password`. Accounts from the previous version still work, so set a new password for each before the first sign-in.
+- **If the database is down**, visitors keep seeing the last published page.
+- **Too many attempts**: ten tries from one address in 15 minutes pauses sign-in for that address.
 
 ---
 
 ## Verification & Automated Testing
 
-Run the full end-to-end audit test suite:
+Walk through the whole panel in a browser (needs an empty local database, `npm run db:local`, `npm run build` and `npm start`):
 
 ```bash
-node scripts/verify-all.js
+npm run test:e2e
 ```
 
-Run production build and linting checks:
+Run the unit tests (Node 22.18 or newer), linting checks and production build:
 
 ```bash
+npm test
 npm run lint
 npm run build
 ```
@@ -94,4 +98,4 @@ npm run build
 
 ## Documentation
 
-For full architectural details, database schemas, and REST API specifications, refer to [CMS_DOCUMENTATION.md](./CMS_DOCUMENTATION.md).
+How the panel works and where its code is: [CMS_DOCUMENTATION.md](./CMS_DOCUMENTATION.md).

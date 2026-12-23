@@ -2,20 +2,19 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
-import { LivePortfolioData } from "@/lib/dal";
+import type { LivePortfolioData } from "@/lib/site-data";
 import { Award, Calendar, MapPin, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
 
 interface CareerTimelineProps {
-  careerJourney?: LivePortfolioData["careerJourney"];
+  careerJourney: LivePortfolioData["careerJourney"];
   sectionConfig?: {
     customTitle?: string | null;
     customSubtitle?: string | null;
   };
 }
 
-export default function CareerTimeline({ careerJourney: propCareerJourney, sectionConfig }: CareerTimelineProps = {}) {
-  const careerJourney = (propCareerJourney || PORTFOLIO_DATA.careerJourney).filter(
+export default function CareerTimeline({ careerJourney: propCareerJourney, sectionConfig }: CareerTimelineProps) {
+  const careerJourney = propCareerJourney.filter(
     (item) => item.isPublished !== false
   );
   const [filter, setFilter] = useState<"all" | "marico" | "robi" | "nestle">("all");

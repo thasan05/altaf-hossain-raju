@@ -2,43 +2,23 @@
 
 import React from "react";
 import Image from "next/image";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
-import { LivePortfolioData } from "@/lib/dal";
+import type { LivePortfolioData } from "@/lib/site-data";
 import { ArrowDown, ArrowUpRight, Award, Users, ShieldCheck, GraduationCap } from "lucide-react";
 
 interface HeroSectionProps {
-  profile?: LivePortfolioData["profile"];
+  profile: LivePortfolioData["profile"];
   sectionConfig?: {
     customTitle?: string | null;
     customSubtitle?: string | null;
   };
 }
 
-export default function HeroSection({ profile: propProfile, sectionConfig }: HeroSectionProps = {}) {
-  const profile = propProfile || PORTFOLIO_DATA.profile;
+const PROOF_ICONS = [Award, Users, ShieldCheck, GraduationCap];
 
-  const institutionalProof = [
-    {
-      icon: Award,
-      metric: "2x Global CEO Award",
-      context: "Marico Bangladesh Limited",
-    },
-    {
-      icon: Users,
-      metric: "24,000+ Professionals",
-      context: "Founder, LinkedIn Community BD",
-    },
-    {
-      icon: ShieldCheck,
-      metric: "PMP® Certified",
-      context: "PMI Global Credential",
-    },
-    {
-      icon: GraduationCap,
-      metric: "IBA DU Executive MBA",
-      context: "Marketing Strategy Specialization",
-    },
-  ];
+export default function HeroSection({ profile, sectionConfig }: HeroSectionProps) {
+
+  const proof = profile.proof ?? [];
+  const tags = profile.tags ?? [];
 
   return (
     <section
@@ -68,13 +48,12 @@ export default function HeroSection({ profile: propProfile, sectionConfig }: Her
 
             {/* Institutional Provenance Bar */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-sans uppercase tracking-widest text-[#D4AF37] font-semibold mb-8 pb-6 border-b border-white/[0.08]">
-              <span>Area Manager, Marico</span>
-              <span className="text-slate-600" aria-hidden="true">&bull;</span>
-              <span>Founder, LCB (24k+ Members)</span>
-              <span className="text-slate-600" aria-hidden="true">&bull;</span>
-              <span>{profile.honorificSuffix || "PMP®"} Credential</span>
-              <span className="text-slate-600" aria-hidden="true">&bull;</span>
-              <span>IBA DU EMBA</span>
+              {tags.map((tag, i) => (
+                <span key={tag} className="contents">
+                  {i > 0 && <span className="text-slate-600" aria-hidden="true">&bull;</span>}
+                  <span>{tag}</span>
+                </span>
+              ))}
             </div>
 
             {/* Core Narrative Bio with Strict 65ch Measure */}
@@ -114,18 +93,18 @@ export default function HeroSection({ profile: propProfile, sectionConfig }: Her
 
             {/* Institutional Credentials Ledger */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-8 border-t border-white/[0.08]">
-              {institutionalProof.map((item, idx) => {
-                const IconComponent = item.icon;
+              {proof.map((item, idx) => {
+                const IconComponent = PROOF_ICONS[idx % PROOF_ICONS.length];
                 return (
                   <div key={idx} className="flex flex-col justify-start">
                     <div className="flex items-center gap-2 text-[#D4AF37] mb-1.5">
                       <IconComponent className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span className="font-sans text-xs font-bold text-slate-100 tracking-tight">
-                        {item.metric}
+                        {item.title}
                       </span>
                     </div>
                     <span className="text-xs text-slate-400 font-sans leading-snug">
-                      {item.context}
+                      {item.detail}
                     </span>
                   </div>
                 );

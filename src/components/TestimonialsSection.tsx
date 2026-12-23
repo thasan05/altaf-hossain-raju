@@ -1,20 +1,19 @@
 "use client";
 
 import React from "react";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
-import { LivePortfolioData } from "@/lib/dal";
+import type { LivePortfolioData } from "@/lib/site-data";
 import { ShieldCheck, Quote } from "lucide-react";
 
 interface TestimonialsSectionProps {
-  testimonials?: LivePortfolioData["testimonials"];
+  testimonials: LivePortfolioData["testimonials"];
   sectionConfig?: {
     customTitle?: string | null;
     customSubtitle?: string | null;
   };
 }
 
-export default function TestimonialsSection({ testimonials: propTestimonials, sectionConfig }: TestimonialsSectionProps = {}) {
-  const testimonials = (propTestimonials || PORTFOLIO_DATA.testimonials).filter(
+export default function TestimonialsSection({ testimonials: propTestimonials, sectionConfig }: TestimonialsSectionProps) {
+  const testimonials = propTestimonials.filter(
     (t) => t.isPublished !== false
   );
 

@@ -2,20 +2,19 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
-import { LivePortfolioData } from "@/lib/dal";
+import type { LivePortfolioData } from "@/lib/site-data";
 import { Users, ArrowUpRight } from "lucide-react";
 
 interface SpeakingSectionProps {
-  speakingEngagements?: LivePortfolioData["speakingEngagements"];
+  speakingEngagements: LivePortfolioData["speakingEngagements"];
   sectionConfig?: {
     customTitle?: string | null;
     customSubtitle?: string | null;
   };
 }
 
-export default function SpeakingSection({ speakingEngagements: propEngagements, sectionConfig }: SpeakingSectionProps = {}) {
-  const speakingEngagements = (propEngagements || PORTFOLIO_DATA.speakingEngagements).filter(
+export default function SpeakingSection({ speakingEngagements: propEngagements, sectionConfig }: SpeakingSectionProps) {
+  const speakingEngagements = propEngagements.filter(
     (e) => e.isPublished !== false
   );
   const [filterType, setFilterType] = useState<string>("All");
