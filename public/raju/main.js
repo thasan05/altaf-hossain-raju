@@ -8,15 +8,15 @@ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), bytes=s=>Uint8Array.from(ato
 /* ---------- content ---------- */
 const stops=[
  {at:['Dhaka'],where:'Dhaka',co:'Nestlé',job:'Territory in charge, B2B and corporate',when:'January 2018 to September 2019',
-  txt:'Won corporate clients and sites for vending machines, kiosks and experience zones, and trained the distributor teams who served them.'},
+  txt:'I won corporate clients and sites for vending machines, kiosks and experience zones, and trained the distributor teams who served them.'},
  {at:['Meherpur'],where:'Meherpur',co:'Marico',job:'Territory manager',when:'October 2019 to March 2021',
-  txt:'His first territory outside the capital. Named champion territory manager nationally for JFB, with the Regional Head Award on top.'},
+  txt:'My first territory outside the capital. I was named champion territory manager nationally for JFB, with the Regional Head Award on top.'},
  {at:['Khulna','Bagerhat'],where:'Khulna and Bagerhat',co:'Marico',job:'Assistant manager, sales',when:'April 2021 to May 2022',
-  txt:'Two coastal districts, new product launches and a growing B2B channel. Finished 2021–22 as national best STM for the highest growth across every KPI.'},
+  txt:'Two coastal districts, new product launches and a growing B2B channel. I finished 2021–22 as national best STM for the highest growth across every KPI.'},
  {at:['Shariatpur','Faridpur'],where:'Shariatpur and Faridpur',co:'Robi Axiata',job:'Area manager, market operation',when:'June 2022 to May 2026',
-  txt:'Eastern Cluster first, then Southern from 2024. Hired, trained and led territory officers and sales managers. In August 2024 his area ranked first in its cluster and second in the country.'},
+  txt:'Eastern Cluster first, then Southern from 2024. I hired, trained and led territory officers and sales managers. In August 2024 my area ranked first in its cluster and second in the country.'},
  {at:null,where:'All 64 districts',co:'Deli',job:'National sales development manager',when:'June 2026 to now',
-  txt:'From areas to the whole map. He now develops the sales force for Deli across Bangladesh.'}];
+  txt:'From areas to the whole map. I now develop the sales force for Deli across Bangladesh.'}];
 $('#stops').innerHTML=stops.map(s=>`<li><h3>${s.co}</h3><p class="job">${s.job}</p><p>${s.when}</p><p>${s.txt}</p></li>`).join('');
 
 const wins=[
