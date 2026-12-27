@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Altaf Hossain Raju</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Altaf Hossain Raju, PMP. National Sales Development Manager at Deli Bangladesh and founder of LinkedIn Community Bangladesh.">
 <meta name="theme-color" content="#004f46">
 <meta property="og:type" content="profile">
@@ -21,8 +21,12 @@
 <a class="skip" href="#work">Skip to work</a>
 <header id="top">
   <a class="mark" href="#stage" lang="bn" aria-label="Raju, back to top">রাজু</a>
-  <nav aria-label="Sections"><a href="#work">Work</a><a href="#awards">Awards</a><a href="#speaking">Speaking</a><a href="#contact" class="cta">Contact</a></nav>
+  <nav aria-label="Sections"><a href="#work">Work</a><a href="#awards">Awards</a><a href="#speaking">Speaking</a><a href="#contact" class="cta">Contact</a><button id="open" type="button" aria-label="Open menu" aria-haspopup="dialog"><i></i><i></i></button></nav>
 </header>
+<dialog id="menu" aria-label="Menu">
+  <button id="shut" type="button" aria-label="Close menu"><i></i><i></i></button>
+  <a href="#about">About</a><a href="#work">Work</a><a href="#awards">Awards</a><a href="#voices">Praise</a><a href="#speaking">Speaking</a><a href="#lcb">Community</a><a href="#contact">Contact</a>
+</dialog>
 
 <main>
 <section id="stage" aria-label="Introduction">
@@ -51,11 +55,12 @@
   </div>
 </section>
 
+<section id="creed" aria-label="What he does"><p class="light">Raju has run sales territories for Nestlé, Marico and Robi, and now develops the national sales force at Deli Bangladesh. The work is distribution, trade marketing, B2B channels, and above all the people who carry a product from a warehouse to a shop counter.</p></section>
+
 <section id="about">
   <img class="fig" src="/raju/img/raju-suit.webp" width="664" height="893" alt="Raju smiling in a navy suit and a checked purple tie">
   <div>
     <h2>Ten years building sales teams. Nine years building a community.</h2>
-    <p>Raju has run sales territories for Nestlé, Marico and Robi, and now develops the national sales force at Deli Bangladesh. The work is distribution, trade marketing, B2B channels, and above all the people who carry a product from a warehouse to a shop counter.</p>
     <p>In 2017 he started LinkedIn Community Bangladesh, the country’s first LinkedIn-based professional community, to help students and young professionals build skills, widen their networks and find work. He still leads its training.</p>
     <dl>
       <div><dt>53,000+</dt><dd>followers on LinkedIn</dd></div>
@@ -82,13 +87,14 @@
   </div>
   <div class="split">
     <div class="spot"><img class="fig" src="/raju/img/raju-speaking.webp" width="1073" height="1632" loading="lazy" alt="Raju mid-sentence in a plum checked suit, microphone in one hand, the other open to the room"></div>
-    <ul id="wins"></ul>
+    <div><ul id="wins"></ul><button class="btn" id="all" type="button">Show all awards</button></div>
   </div>
   <div class="strip" tabindex="0" role="region" aria-label="Award photos">
     <figure><img src="/raju/img/redstars.jpg" loading="lazy" width="1199" height="762" alt="Raju receiving a trophy at the League of Red Stars, his name on the screen"><figcaption>Cluster Top Area Manager, League of Red Stars</figcaption></figure>
     <figure><img src="/raju/img/medal.jpg" loading="lazy" width="861" height="905" alt="A gold star medal engraved Guiding Principle Champion, Do Digital"><figcaption>Robi’s Guiding Principle medal</figcaption></figure>
     <figure><img src="/raju/img/trophy.jpg" loading="lazy" width="598" height="736" alt="Raju holding a framed award beside a colleague with a silver cup"><figcaption>Hero With a Tie, 2024</figcaption></figure>
   </div>
+  <div class="arrows"><button type="button" data-go="-1" aria-label="Previous photos">‹</button><button type="button" data-go="1" aria-label="More photos">›</button></div>
 </section>
 
 <section id="voices">
@@ -110,20 +116,24 @@
     <h2>Ask him to speak to your students</h2>
     <p>Raju speaks at universities, clubs and companies on getting hired, getting noticed and moving from campus to corporate.</p>
   </div>
-  <figure class="big"><img src="/raju/img/ducc.jpg" loading="lazy" width="2000" height="1338" alt="Raju in a dark suit at the front of a lecture room, students in the foreground"><figcaption>Session speaker for the Dhaka University Career Club, back at his own university</figcaption></figure>
-  <figure class="mid"><img src="/raju/img/jagannath.jpg" loading="lazy" width="1600" height="1200" alt="Raju gesturing at a slide, his name on the banner behind him"><figcaption>Personal branding and LinkedIn, Jagannath University, April 2026</figcaption></figure>
-  <figure class="tall"><img src="/raju/img/stage.jpg" loading="lazy" width="901" height="1600" alt="Raju with a microphone, arm raised, in front of a projected poster of himself"><figcaption>Making a point, with his own poster behind him</figcaption></figure>
-  <figure><img src="/raju/img/linkedin.jpg" loading="lazy" width="1560" height="1040" alt="Raju smiling on a red stage in front of a slide that reads What is LinkedIn"><figcaption>Explaining what LinkedIn is for, beyond a CV</figcaption></figure>
+  <figure class="big"><img class="grow" src="/raju/img/ducc.jpg" srcset="/raju/img/ducc-1200.webp 1200w, /raju/img/ducc.jpg 2000w" sizes="100vw" loading="lazy" width="2000" height="1338" alt="Raju in a dark suit at the front of a lecture room, students in the foreground"><figcaption>Session speaker for the Dhaka University Career Club, back at his own university</figcaption></figure>
+  <div class="gallery"><div class="strip" tabindex="0" role="region" aria-label="Talk photos">
+    <figure><img src="/raju/img/jagannath.jpg" srcset="/raju/img/jagannath-1200.webp 1200w, /raju/img/jagannath.jpg 1600w" sizes="(max-width:800px) 84vw, 90vh" loading="lazy" width="1600" height="1200" alt="Raju gesturing at a slide, his name on the banner behind him"><figcaption>Personal branding and LinkedIn, Jagannath University, April 2026</figcaption></figure>
+    <figure><img src="/raju/img/stage.jpg" loading="lazy" width="901" height="1600" alt="Raju with a microphone, arm raised, in front of a projected poster of himself"><figcaption>Making a point, with his own poster behind him</figcaption></figure>
+    <figure><img src="/raju/img/linkedin.jpg" srcset="/raju/img/linkedin-1200.webp 1200w, /raju/img/linkedin.jpg 1560w" sizes="(max-width:800px) 84vw, 100vh" loading="lazy" width="1560" height="1040" alt="Raju smiling on a red stage in front of a slide that reads What is LinkedIn"><figcaption>Explaining what LinkedIn is for, beyond a CV</figcaption></figure>
+    <figure><img src="/raju/img/classroom.jpg" srcset="/raju/img/classroom-1200.webp 1200w, /raju/img/classroom.jpg 1600w" sizes="(max-width:800px) 84vw, 125vh" loading="lazy" width="1600" height="880" alt="Raju talking with both hands to a full classroom of students"><figcaption>No stage needed</figcaption></figure>
+  </div>
+  <div class="arrows"><button type="button" data-go="-1" aria-label="Previous photos">‹</button><button type="button" data-go="1" aria-label="More photos">›</button></div></div>
   <div class="talks">
-    <h3>Talks he gives</h3>
+    <div><h3>Talks he gives</h3>
+      <a class="btn" href="https://www.linkedin.com/in/altafhossainraju/">Invite him on LinkedIn</a>
+    </div>
     <ul>
       <li><b>Road to MNC</b>From campus to corporate: getting ready for a career in a multinational.</li>
       <li><b>LinkedIn for careers</b>Networking, career development and personal branding.</li>
       <li><b>LinkedIn for entrepreneurs</b>Networking and growth strategies for a young business.</li>
     </ul>
-    <a class="btn" href="https://www.linkedin.com/in/altafhossainraju/">Invite him on LinkedIn</a>
   </div>
-  <figure class="big room"><img src="/raju/img/classroom.jpg" loading="lazy" width="1600" height="880" alt="Raju talking with both hands to a full classroom of students"><figcaption>No stage needed</figcaption></figure>
 </section>
 
 <section id="lcb">
@@ -134,7 +144,7 @@
       <p>Its Road to MNC event with DUCSU and Brilliant Brains Valley put students in front of leaders from Reckitt, Grameenphone and The Daily Star. Live career sessions run online in between.</p>
     </div>
   </div>
-  <img src="/raju/img/together.jpg" loading="lazy" width="2000" height="1335" alt="Dozens of LinkedIn Community Bangladesh members at a get-together, all making an L with their fingers">
+  <img class="grow" src="/raju/img/together.jpg" srcset="/raju/img/together-1200.webp 1200w, /raju/img/together.jpg 2000w" sizes="100vw" loading="lazy" width="2000" height="1335" alt="Dozens of LinkedIn Community Bangladesh members at a get-together, all making an L with their fingers">
 </section>
 
 <section id="more">

@@ -36,6 +36,19 @@ const wins=[
  ['2020','Regional Head Award','Marico']];
 $('#wins').innerHTML=wins.map(w=>`<li><span>${w[0]}</span><b>${w[1]}</b><span>${w[2]}</span></li>`).join('');
 
+/* ---------- menu, galleries, award list ---------- */
+const root=document.documentElement,menu=$('#menu');root.classList.add('js');
+$('#open').onclick=()=>menu.showModal();
+menu.onclick=e=>{if(e.target.closest('a,#shut'))menu.close()};
+[...menu.querySelectorAll('a')].forEach((a,i)=>a.style.setProperty('--n',i));
+narrow.addEventListener('change',()=>menu.open&&menu.close());
+$('#all').onclick=()=>{$('#wins').classList.add('full');const first=$('#wins').children[6];first.tabIndex=-1;first.focus({preventScroll:true})};
+for(const a of document.querySelectorAll('.arrows')){
+ const strip=a.previousElementSibling,[back,on]=a.children;
+ const ends=()=>{back.disabled=strip.scrollLeft<8;on.disabled=strip.scrollLeft>strip.scrollWidth-strip.clientWidth-8;a.style.visibility=back.disabled&&on.disabled?'hidden':''};
+ a.onclick=e=>{const go=+e.target.dataset.go;if(go)strip.scrollBy({left:go*strip.clientWidth*.8,behavior:calm?'auto':'smooth'})};
+ strip.addEventListener('scroll',ends,{passive:true});new ResizeObserver(ends).observe(strip);strip.querySelectorAll('img').forEach(i=>i.addEventListener('load',ends))}
+
 $('#copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(b.dataset.mail);b.textContent='Copied'}catch{b.textContent='Select it below to copy'}setTimeout(()=>b.textContent='Copy email address',2200)};
 
 /* ---------- 23,000 dots ---------- */
@@ -105,9 +118,10 @@ function bind(k){ if(k===pair)return;pair=k;
   const set=(m,l,d,t,z)=>{bufs[m]??=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufs[m]);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,t,z,0,0)};
   set(n*2,loc[p],s.p,gl.FLOAT,false);set(n*2+1,loc[c],s.c,gl.UNSIGNED_BYTE,true)});
 }
+let glide=0;   // follows the scroll a little behind it, so wheel steps come out smooth
 function frame(now){
  const r=stage.getBoundingClientRect();seen=r.bottom>0;
- const s=clamp(-r.top/(r.height-H))*3.75;                       // 0 portrait, 1 sessions, 2 institutions, 3 hall, then the photo
+ const aim=clamp(-r.top/(r.height-H))*3.75,s=glide=calm||Math.abs(aim-glide)<.0005?aim:glide+(aim-glide)*.16;                       // 0 portrait, 1 sessions, 2 institutions, 3 hall, then the photo
  const seg=Math.min(2,Math.floor(s)),t=s>=3?1:clamp((s-seg-.22)/.56);
  const at=Math.min(3,seg+(t>.55?1:0));
  says.forEach((e,i)=>e.classList.toggle('on',i===at&&!(t>.12&&t<.88)));
@@ -161,17 +175,28 @@ function confetti(now){const t=calm?0:now/1000;cx2.clearRect(0,0,cw,ch);
 
 /* ---------- run ---------- */
 let tick=0;
+const creed=$('#creed'),line=$('.light'),grows=calm?[]:[...document.querySelectorAll('.grow')];let lit_=-1;
+line.innerHTML=line.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');
+const words=[...line.children];if(calm){creed.style.height='auto';words.forEach(w=>w.style.opacity=1)}
+function scrub(){
+ const r=creed.getBoundingClientRect(),v=innerHeight;
+ if(!calm&&r.top<v&&r.bottom>0){const p=clamp((v*.35-r.top)/(r.height-v*.85));if(p!==lit_){lit_=p;words.forEach((w,i)=>w.style.opacity=.2+.8*clamp(p*(words.length+5)-i,0,5)/5)}}
+ for(const g of grows){const b=g.getBoundingClientRect();if(b.top<v&&b.bottom>0)g.style.setProperty('--p',clamp((v-b.top)/Math.min(v*.9,b.height+v*.25)).toFixed(3))}
+}
+if(!calm){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12%'});
+ document.querySelectorAll('main section:not(#stage) h2,blockquote p:first-child,footer h2').forEach(e=>{if(e.getBoundingClientRect().top>innerHeight){e.classList.add('rise');io.observe(e)}})}
 const bar=$('#top'),secs=[...document.querySelectorAll('main>section,footer')];let lastY=scrollY;
 const ro=new ResizeObserver(()=>{layout();mapSize();confSize()});ro.observe(pin);layout();mapSize();confSize();
 document.fonts?.ready.then(()=>still=false);
 function loop(now){
  const r=stage.getBoundingClientRect(),w=$('#work').getBoundingClientRect();
  if(r.bottom>0)frame(now);
+ scrub();
  if(w.top<innerHeight&&w.bottom>0)drawMap(now);
  const cr=cc.getBoundingClientRect();if(!calm&&cr.top<innerHeight&&cr.bottom>0)confetti(now);
  if(!(tick++%5)){   // the bar takes the colour of the section under it, and steps aside while reading down
   const y=scrollY,cur=secs.findLast(e=>e.getBoundingClientRect().top<30)||stage,past=cur!==stage;
-  const cs=getComputedStyle(cur),bg=past?cs.backgroundColor:C.main,fg=cur.id==='work'?C.cream:cs.color;bar.style.color=fg;bar.style.setProperty('--bar',fg);bar.style.setProperty('--under',bg);bar.style.background=past?bg:'none';
+  const cs=getComputedStyle(cur),bg=past?cs.backgroundColor:C.main,fg=cur.id==='work'?C.cream:cs.color;bar.style.color=fg;bar.style.setProperty('--bar',fg);bar.style.setProperty('--under',bg);bar.classList.toggle('over',past);
   if(Math.abs(y-lastY)>4||!past){bar.classList.toggle('away',past&&y>lastY);lastY=y}}
  requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
