@@ -26,6 +26,17 @@ if (fs.existsSync(envPath)) {
 const { neon } = require("@neondatabase/serverless");
 const sql = neon(process.env.DATABASE_URL);
 
+// The account to verify comes from the environment, never from this file.
+const adminEmail = (process.env.INITIAL_ADMIN_EMAIL || "").trim().toLowerCase();
+const adminPassword = process.env.INITIAL_ADMIN_PASSWORD || "";
+const sessionSecret = (process.env.CMS_JWT_SECRET || "").trim();
+if (!adminEmail || !adminPassword || sessionSecret.length < 32) {
+  console.error(
+    "ERROR: Set INITIAL_ADMIN_EMAIL, INITIAL_ADMIN_PASSWORD and CMS_JWT_SECRET (at least 32 characters) in .env.local."
+  );
+  process.exit(1);
+}
+
 let testsPassed = 0;
 let testsFailed = 0;
 
@@ -48,6 +59,7 @@ async function runVerification() {
   console.log("1. DATABASE SCHEMA & TABLE INTEGRITY:");
   const tables = [
     "admin_users",
+    "login_attempts",
     "site_profile",
     "site_contact",
     "impact_metrics",
@@ -104,18 +116,18 @@ async function runVerification() {
 
   // TEST SUITE 3: Authentication & Cryptographic Session Security
   console.log("\n3. AUTHENTICATION & SECURITY VERIFICATION:");
-  const adminUsers = await sql.query("SELECT * FROM admin_users WHERE email = $1 LIMIT 1", ["admin@altafhossainraju.com"]);
-  assert(adminUsers.length === 1, "Primary admin user 'admin@altafhossainraju.com' exists in database");
+  const adminUsers = await sql.query("SELECT * FROM admin_users WHERE LOWER(email) = $1 LIMIT 1", [adminEmail]);
+  assert(adminUsers.length === 1, "Admin user exists in database");
 
   const admin = adminUsers[0];
-  const validPassword = await bcrypt.compare("AdminRaju2026!Secure", admin.password_hash);
-  assert(validPassword === true, "Admin password hash verifies against 'AdminRaju2026!Secure'");
+  const validPassword = await bcrypt.compare(adminPassword, admin.password_hash);
+  assert(validPassword === true, "Admin password hash verifies");
 
   const invalidPassword = await bcrypt.compare("WrongPassword123!", admin.password_hash);
   assert(invalidPassword === false, "Invalid password fails bcrypt verification");
 
   // JWT Token creation and verification
-  const secretKey = new TextEncoder().encode(process.env.CMS_JWT_SECRET || process.env.ADMIN_JWT_SECRET || "default_super_secret_jwt_key_altaf_hossain_raju_2026_x1y2z3");
+  const secretKey = new TextEncoder().encode(sessionSecret);
   const token = await new SignJWT({
     id: admin.id,
     email: admin.email,
@@ -130,7 +142,7 @@ async function runVerification() {
   assert(typeof token === "string" && token.length > 30, "Generated signed HS256 JWT session token");
 
   const { payload } = await jwtVerify(token, secretKey);
-  assert(payload.email === "admin@altafhossainraju.com", "Decoded JWT payload contains correct admin email");
+  assert(payload.email === admin.email, "Decoded JWT payload contains correct admin email");
   assert(payload.role === "superadmin" || payload.role === "admin", "Decoded JWT payload contains valid admin role");
 
   // TEST SUITE 4: CMS CRUD Roundtrip Persistence Test

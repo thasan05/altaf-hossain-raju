@@ -1,8 +1,22 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { runQuery } from "@/lib/db";
-import { signAdminToken, setAdminSessionCookie, SESSION_COOKIE_NAME } from "@/lib/auth";
+import {
+  SessionSecretError,
+  getSessionSecret,
+  signAdminToken,
+  setAdminSessionCookie,
+  SESSION_COOKIE_NAME,
+} from "@/lib/auth";
 import { logActivity } from "@/lib/dal";
+import {
+  LOGIN_WINDOW_MINUTES,
+  allowLoginAttempt,
+  clearLoginAttempts,
+  clientIp,
+} from "@/lib/login-limit";
+
+const UNAVAILABLE = "Sign-in is not available right now. Please contact the site administrator.";
 
 export async function POST(request: Request) {
   try {
@@ -16,10 +30,19 @@ export async function POST(request: Request) {
       );
     }
 
+    // Refuse before looking at the password when a session could not be signed.
+    getSessionSecret();
+
     if (!process.env.DATABASE_URL) {
+      console.error("[auth] Sign-in is disabled: DATABASE_URL is not configured.");
+      return NextResponse.json({ error: UNAVAILABLE }, { status: 503 });
+    }
+
+    const ip = clientIp(request.headers);
+    if (!(await allowLoginAttempt(runQuery, ip))) {
       return NextResponse.json(
-        { error: "DATABASE_URL is not configured in environment variables. Please add it to your hosting settings." },
-        { status: 503 }
+        { error: `Too many sign-in attempts. Please try again in ${LOGIN_WINDOW_MINUTES} minutes.` },
+        { status: 429, headers: { "Retry-After": String(LOGIN_WINDOW_MINUTES * 60) } }
       );
     }
 
@@ -64,6 +87,7 @@ export async function POST(request: Request) {
 
     // Optional updates - never block login
     try {
+      await clearLoginAttempts(runQuery, ip);
       await runQuery(
         "UPDATE admin_users SET last_login_at = NOW() WHERE id = $1",
         [user.id]
@@ -93,11 +117,14 @@ export async function POST(request: Request) {
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
+    if (error instanceof SessionSecretError) {
+      console.error(`[auth] Sign-in is disabled: ${error.message}`);
+      return NextResponse.json({ error: UNAVAILABLE }, { status: 503 });
+    }
     console.error("Login error:", error);
-    const message = error?.message || "An unexpected error occurred during authentication.";
     return NextResponse.json(
-      { error: message },
+      { error: "An unexpected error occurred during authentication." },
       { status: 500 }
     );
   }

@@ -267,6 +267,13 @@ CREATE TABLE IF NOT EXISTS activity_logs (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- 18. Sign-in Attempts (rate limiting)
+CREATE TABLE IF NOT EXISTS login_attempts (
+  ip TEXT PRIMARY KEY,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  window_started_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Indexes for performance
 CREATE INDEX IF NOT EXISTS idx_impact_metrics_sort ON impact_metrics (sort_order, is_published);
 CREATE INDEX IF NOT EXISTS idx_career_roles_sort ON career_roles (sort_order, is_published);

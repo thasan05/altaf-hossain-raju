@@ -42,10 +42,16 @@ npm install
 Create `.env.local` in the project root:
 
 ```env
-DATABASE_URL="postgresql://user:password@ep-rapid-wave-b5i11t1d-pooler.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require"
-ADMIN_JWT_SECRET="your-secure-random-jwt-secret-key-at-least-32-chars"
+DATABASE_URL="postgresql://user:password@your-host/neondb?sslmode=require"
+# Generate with: openssl rand -hex 32
+CMS_JWT_SECRET=""
+# Used once by scripts/seed.js. The password needs at least 12 characters.
+INITIAL_ADMIN_EMAIL=""
+INITIAL_ADMIN_PASSWORD=""
 NEXT_PUBLIC_SITE_URL="https://altafhossainraju.com"
 ```
+
+`CMS_JWT_SECRET` signs admin sessions and must be at least 32 characters. There is no default: without it the public site works as usual and admin sign-in is switched off. Changing it signs everyone out.
 
 ### 3. Run Database Migrations & Seed Data
 
@@ -68,10 +74,9 @@ npm run dev
 ## Administrative Access
 
 - **Login URL**: `/admin/login`
-- **Initial Email**: `admin@altafhossainraju.com`
-- **Initial Password**: `AdminRaju2026!Secure`
-
-*(Change this password immediately via Admin Panel -> Security -> Change Password).*
+- **First admin user**: created by `node scripts/seed.js` from `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD`. There is no default account. Remove both values once the user exists.
+- **Change a password**: Admin Panel -> Security -> Change Password, or `node scripts/set-admin-password.js`.
+- **Too many attempts**: ten tries from one address in 15 minutes pauses sign-in for that address.
 
 ---
 
@@ -83,9 +88,10 @@ Run the full end-to-end audit test suite:
 node scripts/verify-all.js
 ```
 
-Run production build and linting checks:
+Run the unit tests (Node 22.18 or newer), linting checks and production build:
 
 ```bash
+npm test
 npm run lint
 npm run build
 ```
